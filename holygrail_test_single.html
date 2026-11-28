@@ -5534,7 +5534,7 @@ const Sim = (() => {
     return L.order==='sg'? sur+sp+given : given+sp+sur; }
   function setName(sur,given){ if(!S) return; const n=fullName(sur,given); if(!n) return;
     S.name=n.slice(0,24); S.sur=String(sur||'').trim()||String(given||'').trim(); }
-  function oDesc(){ const o=O(); const s=S&&S.season!=null?S.season:3; return o.orphan&&s!==3? o.desc.replace("冬の夜明け",SEASON_KO[s]+" 夜明け") : o.desc; }
+  function oDesc(){ const o=O(); const s=S&&S.season!=null?S.season:3; return o.orphan&&s!==3? o.desc.replace("冬の明け方",SEASON_KO[s]+"の明け方") : o.desc; }
 
   function newLife(opt={}){ PRE=null; LASTWAR=null;
     const seed = opt.seed ?? Math.floor(Math.random()*2**31);
