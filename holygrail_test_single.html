@@ -2216,7 +2216,7 @@ const Sim = (() => {
   function wpick(arr,wf){let tot=0;const ws=arr.map(x=>{const w=Math.max(0,wf(x)||0);tot+=w;return w});if(tot<=0)return null;let r=R()*tot;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
   function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
   const lastH=w=>{for(let i=w.length-1;i>=0;i--){const c=w.charCodeAt(i);if(c>=0xac00&&c<=0xd7a3)return c;if(/[0-9A-Za-z]/.test(w[i]))return /BB$/.test(w.slice(0,i+1))?0xBE44:0;}return 0};
-  const josa=(w,a,b)=>{const c=lastH(w);if(!c){const M={"イ":'が','가':'が','은':'は','는':'は','을':'を','를':'を','과':'と','와':'と'};return w+(M[a]||M[b]||a)}return w+(((c-0xac00)%28)?a:b)};
+  const josa=(w,a,b)=>{const M={"イ":'が','가':'が','은':'は','는':'は','을':'を','를':'を','과':'と','와':'と'};return w+(M[a]||M[b]||a)};
   const 은=w=>josa(w,'은','는'), 이=w=>josa(w,'이','가'), 을=w=>josa(w,'을','를'), 과=w=>josa(w,'과','와'), 으로=w=>w;
 
   /* ---------- 데이터 ---------- */
@@ -5600,7 +5600,7 @@ const Sim = (() => {
   const PRI={calm:0,event:1,joy:2,loss:3,war:4,dead:5};
   function mark(cat){const c=S.map[S.age]; if(!c||PRI[cat]>PRI[c]) S.map[S.age]=cat;}
   // 정체 모를 クラス(???) 뒤에 조사가 바로 붙으면 '정체 모를 서번트'로 풀어 쓴다. '??? 조', '???:' 처럼 띄어 쓴 곳은 그대로 둔다.
-  const QJ={"イ":'가','가':'가','은':'는','는':'는','을':'를','를':'를','과':'와','와':'와','으로':'로','로':'로','의':'의','에게':'에게',"だ":"だ",'도':'도','만':'만'};
+  const QJ={"イ":'が','가':'が','은':'は','는':'は','을':'を','를':'を','과':'と','와':'と','으로':'で','로':'で','의':'の','에게':'に',"だ":"だ",'도':'も','만':'だけ'};
   const fixQ=t=>typeof t==='string'&&t.includes('???')?t.replace(/\?\?\?(으로|에게|이|가|은|는|을|를|과|와|로|의|다|도|만)/g,(m,j)=>"正体不明のサーヴァント"+QJ[j]):t;
   function fxOnly(fx){ if(!S._buf) H.log({k:'fx',t:'',fx}); }
   const lvMine=t=>{ const h=S.hero&&H_BY[S.hero], m=t.match(/^([^:“”\n]{1,40}): [“(]/); if(m) return !!h&&m[1]===h.name; if(/— BB”$/.test(t)) return false; const m2=t.match(/^(.{1,30}?)(?:이|가|은|는) /); if(m2&&h&&m2[1]!==h.name){ if(!lvMine.N) lvMine.N=new Set(Object.values(H_BY).map(x=>x.name)); if(lvMine.N.has(m2[1])) return false; } return true; }; // 11-14
@@ -6517,7 +6517,7 @@ ${d.body}`; }
       {t:"声を張り上げて客を呼ぶ",d:"人間関係判定 · 成功すれば財産↑↑",st:()=>[{l:"人間関係",v:Math.round(S.st.bond)}],auto:true,f:()=>{ if(chk("人間関係",S.st.bond+ri(0,40),50)){ add({wealth:7,bond:2}); return "午後三時には売り切れた。隣のおじさんが商売の才能があると言った。"; } add({wealth:2,will:2}); return "半分も売れなかった。それでも残りは近所の人が全部買っていった。"; }},
       {t:"品物ごとに由来を書いておく",d:"知識↑ 財産↑",f:()=>{add({lore:3,wealth:3});return "由来を読んだ客が一つずつ手に取っていった。"}}]},
     // 여러 갈래
-    {id:'g_mentor',a:[9,15],w:4,txt:()=>`${O().mage?"家を訪ねてきた放浪の魔術師が":"引っ越してきた隣の老人が"} あなたを目に留めた。一つだけ教えてやると言った。`,ch:[
+    {id:'g_mentor',a:[9,15],w:4,txt:()=>`${O().mage?"家を訪ねてきた放浪の魔術師が":"引っ越してきた隣の老人が"}あなたを目に留めた。一つだけ教えてやると言った。`,ch:[
       {get t(){return isMage()?"魔術を習う":"老人の不思議な手遊びを教わる"},d:"魔力↑↑ 知識↑（回路が必要）",off:()=>S.circuit<2,auto:()=>isMage(),f:()=>{awaken();add({mana:5,lore:2});return "彼はあなたの手のひらに小さな円を描いて去っていった。その円は長く消えなかった。"}},
       {t:"戦い方を習う",d:"健康↑ 精神↑",f:()=>{add({health:3,will:4});return "まず転び方から習った。それがいちばん大事だと言われた。"}},
       {t:"昔話を聞く",d:"知識↑↑",auto:()=>!isMage(),f:()=>{add({lore:6});return "彼は古い戦争の話をした。七人の英雄と一つの杯にまつわる話だった。"}}]},
@@ -6567,7 +6567,7 @@ ${d.body}`; }
     {id:'z_plant',a:[9,14],w:4.5,c:()=>isMage(),txt:()=>"回路の魔力が足りず、呪文が何度も途切れた。窓辺の鉢植えがやけに青々としていた。",ch:[
       {t:"鉢植えの生気を引き出して使う",d:"魔力↑↑",f:()=>{add({mana:4});lean('zeal',2);return "呪文は最後まで続いた。翌朝、鉢植えは茶色く枯れていた。"}},
       {t:"今日はここまでにする",d:"健康↑ 精神↑",auto:true,f:()=>{add({health:2,will:2});return "鉢植えに水をやって早く寝た。"}}]},
-    {id:'z_sick',a:[10,15],w:4.5,txt:()=>`${O().orphan?"保育園の先生が":"母が"} 熱が高く寝込んだ。その夜は ${isMage()?"回路の試験":"大事な試験"} の前日だった。`,ch:[
+    {id:'z_sick',a:[10,15],w:4.5,txt:()=>`${O().orphan?"保育園の先生が":"母が"}熱が高く寝込んだ。その夜は${isMage()?"回路の試験":"大事な試験"}の前日だった。`,ch:[
       {t:"部屋の扉を閉めて勉強する",d:"知識↑↑ 魔力↑",f:()=>{add({lore:4,mana:isMage()?2:0});lean('zeal',2);return "試験はうまくいった。家に帰ると、近所の人がお粥を作って置いていってくれていた。"}},
       {t:"そばにいる",d:"人間関係↑↑ 精神↑",auto:true,f:()=>{add({bond:4,will:1});return "濡れタオルを何度も替えた。明け方に熱が下がった。"}}]},
     {id:'z_root',a:[12,15],w:4.5,c:()=>isMage(),txt:()=>"根源という言葉を初めて聞いた。すべての魔術師が辿り着きたがる、世界の外側だという。",ch:[
@@ -6838,7 +6838,7 @@ ${d.body}`; }
   function summonStep(){
     const rs=S.relics||[], bh=bondH();
     if(rs.length>1||bh){ preStep('summon');
-      decide({manual:true,title:"触媒",body:bh?`${rs.length?`手に入れた触媒は ${rs.length}個だ。`:''}円の中央に何を置くか。前の人生で結んだ縁を思い出すこともできる。`:`手に入れた触媒は${rs.length}つ。円の中央に何を置くか。触媒が覚えている誰かがやって来るだろう。`,choices:[
+      decide({manual:true,title:"触媒",body:bh?`${rs.length?`手に入れた触媒は${rs.length}個だ。`:''}円の中央に何を置くか。前の人生で結んだ縁を思い出すこともできる。`:`手に入れた触媒は${rs.length}つ。円の中央に何を置くか。触媒が覚えている誰かがやって来るだろう。`,choices:[
         ...(bh?[{t:"縁の召喚",d:S.bond.p>=1?`${bh.name}を呼ぶ · 必ず届く`:`${bh.name}を呼ぶ · 届く確率は約${Math.round(S.bond.p*100)}% · 届かなければ聖杯が選んだ誰かが来る`,auto:true,f:()=>{S.relic=null;S.bondTry=true;summonCast();}}]:[]),
         ...rs.map(id=>({t:H_BY[id].relic,d:`「${H_BY[id].from}」にまつわる品`,auto:!bh,f:()=>{S.relic=id;summonCast();}})),
         {t:"何も置かない",d:"あなたに似た誰かがやって来る",f:()=>{S.relic=null;summonCast();}}]});
@@ -7375,14 +7375,14 @@ ${d.body}`; }
     for(const p of shuffle(contracted())){ if(p.cxGo>=w.day||p.halt>0||!p.cxKnow) continue;
       if(!(p.hp>=45&&ch(cxGoP(p,b)))) continue;
       p.cxGo=night; const when=night===w.day?"今日":"明日";
-      log(`${pName(p)}組が${when} の夜 ${CX().grail}${J(CX().grail,으로)}へ向かうという噂が流れた。`,'war');
+      log(`${pName(p)}組が${when}の夜 ${CX().grail}${J(CX().grail,으로)}へ向かうという噂が流れた。`,'war');
       if(p.cxStance!=='break') continue;
       for(const q of contracted()) if(q!==p&&q.cxStance==='break'&&q.cxKnow&&!(q.cxGo>=w.day)&&!(q.halt>0)&&q.hp>=40&&ch(.5)){ q.cxGo=night; log(`${pName(q)}陣営も共に行くことにしたという。`,'war'); }
       if(!inv&&w.heroAlive&&c.learned) inv=p; }
     return inv; }
   function cxInvite(p){ const w=W(), night=p.cxGo, when=night===w.day?"今日":"明日", who=p.known?p.mname:`${cn(p)}陣営のマスター`;
-    decide({title:"共闘の提案",body:`${who}から伝令が届いた。「${when} の夜 ${CX().grail}${J(CX().grail,으로)}行く。黒い聖杯を砕くには、人手が一人でも多く要る。共に行くか」`,war:true,choices:[
-      {t:"一緒に行く",d:`${when} の夜、その組と共に黒い聖杯と戦う · 約束の夜に行かなければ信頼が削られる`,auto:w.hp>=50&&w.sm>=35,f:()=>{ w.cxPact={d:night,i:p.i}; w.trust=clamp(w.trust+traitR({名誉:2,慈悲:1,忠誠:1},{秩序:2})); w.queue.push(()=>dayDecision()); return `「${when} の夜に会おう」短い返事が返ってきた。`; }},
+    decide({title:"共闘の提案",body:`${who}から伝令が届いた。「${when}の夜 ${CX().grail}${J(CX().grail,으로)}行く。黒い聖杯を砕くには、人手が一人でも多く要る。共に行くか」`,war:true,choices:[
+      {t:"一緒に行く",d:`${when}の夜、その組と共に黒い聖杯と戦う · 約束の夜に行かなければ信頼が削られる`,auto:w.hp>=50&&w.sm>=35,f:()=>{ w.cxPact={d:night,i:p.i}; w.trust=clamp(w.trust+traitR({名誉:2,慈悲:1,忠誠:1},{秩序:2})); w.queue.push(()=>dayDecision()); return `「${when}の夜に会おう」短い返事が返ってきた。`; }},
       {t:"断る",d:"その陣営は自分たちだけで行く",f:()=>{ w.queue.push(()=>dayDecision()); return "返事は送らなかった。"; }}]}); }
   // 강림: 남은 조가 셋을 넘으면 지친 조(서번트 건강 · 마력이 낮은 조)부터 성배가 삼켜 그림자로 만든다
   const cxWeak=x=>x==='me'?W().hp*.6+W().sm*.4:x.hp*.6+npcSmOf(x)*.4;
@@ -7492,7 +7492,7 @@ ${d.body}`; }
     // 내가 쓰러졌다: 함께 온 조는 성향대로 남아서 이어 싸우거나 물러난다
     for(const p of comp){ if(!e.alive) break;
       if(ch(cxStayP(p))){ log(`${pName(p)}陣営は退かなかった。単身で${pName(e)}に立ち向かった。`,'war'); cxNpcVs(p,e,true); }
-      else log(`${pName(p)}組はもう持ちこたえられず、${e.cx==='boss'?"聖杯の前で":"その場で"} 退いた。`,'war'); } }
+      else log(`${pName(p)}組はもう持ちこたえられず、${e.cx==='boss'?"聖杯の前で":"その場で"}退いた。`,'war'); } }
   // 함께 싸우는 조의 성향: 남아서 이어 싸울 확률 · 나를 감쌀 확률 · 다쳤을 때 물러날 확률
   const CX_TACP={reckless:[.85,.2,.15],proud:[.75,.3,.25],desperate:[.75,.3,.3],hunter:[.6,.35,.35],defensive:[.35,.6,.5],naive:[.4,.5,.5],cunning:[.25,.2,.6]};
   const cxTacP=(p,k)=>(CX_TACP[p.tac]||[.5,.35,.4])[k];
@@ -7634,7 +7634,7 @@ ${d.body}`; }
     fin(()=>cxNpcResolve(p)); }
   // NPC가 보스를 쓰러뜨렸을 때: 그 조가 뜻을 밝히고 묻는다. 빼앗는다 · 맡긴다
   function cxGrabAsk(p){ const w=W(), c=CXW(), cl=p.cxStance==='claim', who=p.known?p.mname:`${cn(p)}陣営のマスター`, bu=cxUnits().find(u=>u.cx==='boss');
-    decide({title:"黒い聖杯",body:`${pName(p)}組が${bu?cn(bu):"黒い聖杯のアヴェンジャー"}${J(bu?cn(bu):"黒い聖杯のアヴェンジャー",을)}を倒した。${who}${J(who,이)}あなたの方を振り返った。${cl?"「この杯は我々が握る。剣であれ何であれ、願いは願いだ。":"「私たちはこれを壊す"} お前はどうするつもりだ」`,war:true,choices:[
+    decide({title:"黒い聖杯",body:`${pName(p)}組が${bu?cn(bu):"黒い聖杯のアヴェンジャー"}${J(bu?cn(bu):"黒い聖杯のアヴェンジャー",을)}を倒した。${who}${J(who,이)}あなたの方を振り返った。${cl?"「この杯は我々が握る。剣であれ何であれ、願いは願いだ。":"「私たちはこれを壊す"}お前はどうするつもりだ」`,war:true,choices:[
       {t:"奪う",d:`${pName(p)}組と今戦う · 相手 ${hpWord(p.hp)} · 味方 ${hpWord(w.hp)} · 勝てば聖杯をどうするかはあなたが決める`,auto:cl&&w.hp>=40,f:()=>{ c.grab.mode='take'; cxTraitEnd(cl?{名誉:2,慈悲:2,野望:1}:{野望:3,名誉:-3,慈悲:-2}); w.queue.push(()=>battle(p,{cxGrab:true})); return ''; }},
       {t:"任せる",d:cl?"その陣営が願いを叶える。何を代償にするかはわからない":"その陣営が聖杯を砕く",auto:!cl||w.hp<40,f:()=>{ cxTraitEnd(cl?{名誉:-3,慈悲:-3,野望:1}:{慈悲:2,名誉:2,野望:-3}); c.done=true; w.ended=true; w.queue=[]; cxNpcResolve(p); return ''; }}]}); }
   // NPC끼리도 같은 규칙: 성배를 쥔 조와 뜻이 부딪히는 가장 강한 조 하나가 막아선다
@@ -7788,7 +7788,7 @@ ${d.body}`; }
       bxLater(3,"あの組が倒れたはずの場所からは、何ひとつ回収されなかったと聞いた。"); }
     // 토벌령: 수녀가 매장기관 신분으로 감독관을 움직였다
     const tgt=at==='me'?"あなたの組":at==='npc'?`${pName(pairBy(c.bb.i))}組`:pName(bxBBU());
-    log(`監督役の討伐令：聖杯を奪った ${tgt}${at==='me'?'를':J(tgt,을)}を倒せ。その体力を崩した組に令呪一画を与える。`,'notice',{fx:{t:'bxorder',tgt:at==='me'?'':tgt,me:at==='me'?1:0}});
+    log(`監督役の討伐令：聖杯を奪った ${tgt}${at==='me'?'':J(tgt,을)}を倒せ。その体力を崩した組に令呪一画を与える。`,'notice',{fx:{t:'bxorder',tgt:at==='me'?'':tgt,me:at==='me'?1:0}});
     bxSusp(); bxSentStart();
     bxLater([2,3],"原因不明の深い眠りに落ちる人が増えていると、朝のニュースが伝えた。");
     bxLater([2,3],"センチネルが通った路地ごとに、深く眠り込んだ人が見つかるという噂が流れた。");
@@ -8069,7 +8069,7 @@ ${d.body}`; }
     if(e.cx==='sent'&&!c.sentSeen){ c.sentSeen=1; bxVoice('sent'); }
     if(e.cx==='sent') return ctx.defend?`${pName(e)}が結界の外に立っていた。どこかで見たようなサーヴァントだった。`:`${pick(CX().sites)}。${pName(e)}がゆっくりと振り返った。どこかで見たようなサーヴァントだった。`;
     if(e.cx==='bb') return `${CX().grail}の上、見えない箱の前に${pName(e)}が腰掛けていた。「あら、先輩。討伐しに来たんですか?」`;
-    if(e.bx) return `${CX().grail}。溶け落ちた聖杯を背に、殺生院キアラが微笑んでいた。${bxGuards().length?` その傍をセンチネル ${['',"ひとり","ふたり","三人","四人","五人"][bxGuards().length]} が守る。`:''}`;
+    if(e.bx) return `${CX().grail}。溶け落ちた聖杯を背に、殺生院キアラが微笑んでいた。${bxGuards().length?` その傍をセンチネル ${['',"ひとり","ふたり","三人","四人","五人"][bxGuards().length]}が守る。`:''}`;
     return ''; }
   // 수녀 · 봉인 중의 BB는 쓰러지지 않는다: 30 아래면 물러나고, 한 번에 크게 받아도 1에서 멈춘다. BB전에서는 우리 서번트도 쓰러지지 않는다
   function bxHold(b){ const w=W(), e=b.e, c=BXW(); if(!c) return false;
@@ -8094,7 +8094,7 @@ ${d.body}`; }
   function bxRound(b,hp0){ const w=W(), e=b.e, c=BXW(); if(!c||!e||!e.bx||!e.alive||!w.heroAlive) return;
     const k0=b.bxK0!=null?b.bxK0:e.hp, lost=Math.max(0,k0-e.hp), m=bxMult(false); let cov=false; bxAllyRound(b); const mN=hero().name;
     if(b.bxAoe){ b.bxAoe=0; const n=bxAoeG(hero(),myParams().p,1,(g,d)=>{ g.hp=clamp(g.hp-d); if(g.hp<=0) bxUnitDown(g,'me'); });
-      if(n) log(`宝具の余波が、キアラの傍を守っていたセンチネル ${["ひとり", "ふたり", "三人", "四人", "五人"][n-1]||"五人"} を薙ぎ払った。`,'war'); }
+      if(n) log(`宝具の余波が、キアラの傍を守っていたセンチネル ${["ひとり", "ふたり", "三人", "四人", "五人"][n-1]||"五人"}を薙ぎ払った。`,'war'); }
     // 네가 세이버: 마력 A 이하 상대를 합마다 15%로 매료한다
     if(PV(myParams().p[3])<=5&&ch(.15)){ b.bxCharm=b.round+1; log(`キアラが手を差し伸べた。${hero().name}の指先が一瞬そちらへ引き寄せられた。魅了。`,'war'); }
     for(const g of bxGuards()){ if(!ch(BXK.gAct*Math.max(.2,g.hp/100))) continue; const gN=pName(g), r=rnd();
@@ -9214,7 +9214,7 @@ ${d.body}`; }
       {t:"大丈夫だと言う",auto:true,f:()=>{add({bond:1});return "大丈夫と三回言った。電話を切ってから、しばらく座っていた。"}},
       {t:"しばらく街を離れているように言う",d:"家族をこの戦争から遠ざけておく",f:()=>{add({bond:3,will:2});acqAway(S.fam.spouse&&S.fam.spouse.alive?'spouse':'parents');return "理由は聞かれなかった。翌日、列車の切符を買ったとメッセージが来た。"}},
       {t:"本当のことを打ち明ける",d:"心強い助けを得る · 代わりに家族がこの戦争に近づく",f:()=>{const w=W();add({bond:4,wealth:10});w.resolveTok=1;acqClose(S.fam.spouse&&S.fam.spouse.alive?'spouse':'parents');return "長い沈黙の後、声が言った。「お金送るから。それと、必ず生きて帰ってきて」その一言が長いこと耳に残った。"}}]});}},
-    {w:4,c:()=>W().trust>=35&&!W().askedWish,f:()=>{const w=W(),h=hero();w.askedWish=true;decide({title:"願い",body:`${sayV(h,'askWish')} 下の欄に直接書いてもいい。`,input:'wish',war:true,choices:[
+    {w:4,c:()=>W().trust>=35&&!W().askedWish,f:()=>{const w=W(),h=hero();w.askedWish=true;decide({title:"願い",body:`${sayV(h,'askWish')}下の欄に直接書いてもいい。`,input:'wish',war:true,choices:[
       {t:"書いたとおりに言う",auto:true,wish:true,f:()=>{if(!S.flags.myWish){w.trust=clamp(w.trust+2+traitR({慈悲:1,名誉:-1}));return `口を開いたが、言葉が出てこなかった。${qv(h,'later')}`}w.trust=clamp(w.trust+5+traitR({名誉:3,忠誠:2,慈悲:1,自由:1}));return `${h.name}は頷いた。${qv(h,'okwish')}`}},
       {t:"まだわからないと言う",f:()=>{w.trust=clamp(w.trust+2+traitR({慈悲:2,自由:2,野望:-3}));return honestLine(h)}},
       {t:"聞き返す",f:()=>{w.trust=clamp(w.trust+3+traitR({野望:2,慈悲:2,自由:1,忠誠:-1,名誉:-1}));return `${h.name}はしばらく黙ってから答えた。${sayV(h,'wish').replace(h.name+': ','')}`}}]});}},
@@ -9376,7 +9376,7 @@ ${d.body}`; }
   const MASTER_EV = {
     mother:[
       {c:p=>true,f:p=>decide({title:"小児病棟",body:"病院の小児病棟の廊下。一人の女性が病室の前の椅子で手の甲を押さえていた。令呪だった。病室の名札には八歳の子どもの名前が書かれていた。",war:true,choices:[
-        {t:"話しかける",auto:true,f:()=>{addIntel(p,45,'talk');p.sym=true;return `${p.metKnown?`${p.mname}${J(p.mname,은)}あなただと気づいても逃げなかった。`:`女の名は ${p.mname}。`}娘の病気はどんな医者にも治せないのだという。だから聖杯が必要なのだと。`}},
+        {t:"話しかける",auto:true,f:()=>{addIntel(p,45,'talk');p.sym=true;return `${p.metKnown?`${p.mname}${J(p.mname,은)}あなただと気づいても逃げなかった。`:`女の名は${p.mname}。`}娘の病気はどんな医者にも治せないのだという。だから聖杯が必要なのだと。`}},
         {t:"見なかったふりをして通り過ぎる",f:()=>"エレベーターの扉が閉まるまで、女性は顔を上げなかった。"},
         {t:"後をつける",f:()=>{addIntel(p,35,'trace');add({will:-1});return "女性は病院近くの古びた旅館に入っていった。窓という窓に結界がつたなく貼られていた。"}}]})},
       {c:p=>p.sym&&W().day>=5,f:p=>decide({title:"頼み",body:`${p.mname}があなたを訪ねてきた。「娘が今週を越せそうにないって。数日だけ、数日だけ私たちに手を出さないでください」`,war:true,choices:[
@@ -9974,7 +9974,7 @@ ${d.body}`; }
   function blastDo(e){ const w=W(); w.roamed=true; add({wealth:-15}); w.heat=(w.heat||0)+2; w.exposure=clamp(w.exposure+expUp(15));
     if(ch(blastP(e))){ const ws=e.workshop; e.workshop=false; e.wsProg=Math.round((e.wsProg||0)*.3); e.noWs=w.day+3; e.mHurt=2; e.hp=clamp(e.hp-ri(5,12)); addIntel(e,20,'trace');
       if(ch(.1)){ log(`真夜中頃、${e.mname}の住処が爆音とともに崩れ落ちた。残骸の中から魔術師はついに出てこなかった。`,'war'); masterKilled(e); return ''; }
-      return `真夜中頃、${e.mname}の住処が爆音とともに崩れ落ちた。${ws?" 攻防も一緒に崩れた。":''} 魔術師は傷ついた体で逃げ出したようだ。`; }
+      return `真夜中頃、${e.mname}の住処が爆音とともに崩れ落ちた。${ws?" 攻防も一緒に崩れた。":''}魔術師は傷ついた体で逃げ出したようだ。`; }
     e.provoked=2; return "爆薬は爆発したが、拠点は空だった。気づかれていたのだ。今度は向こうもこちらを狙う。"; }
   // 세이버·랜서·어벤저의 밤 행동
   function classPick(k){ const w=W(); const ts=alivePairs().filter(p=>p.known&&!p.ally&&!p.truce&&(k==='mark'||p.master));
@@ -10800,11 +10800,11 @@ ${d.body}`; }
     w.queue.unshift(()=>kgDayEv()); }   // 11-22: 날 카드 연출이 끝난 뒤(연출 동안 진행이 멈춘다) 그날 사건
   function kgDayEv(){ const w=W(), g=w.kg; if(!g||g.done||S.dead) return; const h=hero();
     if(g.d===1){ const om=g.k==='zeal'&&!isMage()?KG_W.zeal.omenN:KG_W[g.k].omen;
-      decide({title:"痕跡",body:`朝のニュースが奇妙な出来事を短く伝える。${om} 杯はまだ底が濡れただけだ。`,war:true,choices:[
+      decide({title:"痕跡",body:`朝のニュースが奇妙な出来事を短く伝える。${om}杯はまだ底が濡れただけだ。`,war:true,choices:[
         {t:"観に行く",d:"兆しを間近で見る",chips:kgCh({a:1,R:5}),f:()=>{ lean(g.k,1); kgR(5); w.queue.push(()=>kgNight()); return "兆しを間近で見た。それはあなたが望んだ形をしていた。"; }},
         {t:"知らないふりをする",auto:true,f:()=>{ w.queue.push(()=>kgNight()); return "新聞をたたんだ。今日は何もなかったことにした。"; }},kgPut()]}); return; }
     if(g.d===2){ const who=g.who=kgWho(g.k); S.flags.kgWho=who.kind;
-      decide({title:"近しい人",body:`${KG_COST[g.k](who.t)} 今回の生に実在する人物だ。杯が何を代償に満ちていくのか、今わかった。`,war:true,choices:[
+      decide({title:"近しい人",body:`${KG_COST[g.k](who.t)}今回の生に実在する人物だ。杯が何を代償に満ちていくのか、今わかった。`,war:true,choices:[
         {t:"守る",d:"杯に溜まったものを、その人から引き上げる",chips:kgCh({a:-1,R:-10}),f:()=>{ lean(g.k,-1); kgR(-10); g.saved=1; S.flags.kgSaved=1; w.queue.push(()=>kgNight()); return "杯に溜まったものを、その人から引き上げた。その人は無事だった。杯が少し浅くなった。"; }},
         {t:"放っておく",auto:true,chips:kgCh({a:1,R:15}),f:()=>{ lean(g.k,1); kgR(15); g.saved=0; S.flags.kgSaved=0; w.queue.push(()=>kgNight()); return "そのままにした。その人は回復しなかった。杯はもう少し満ちた。"; }},kgPut()]}); return; }
     if(g.d===3){ const a=kgAlly(), who=a?`同盟 ${a.mname}`:"監督役", meet=g.R>=50||g.bet;
@@ -11114,7 +11114,7 @@ ${MORPH[k].d}。行動を使わず、切り替えたその合には「完全な�
     if(e.cx==='boss'&&CXW()&&CXW().key&&!b.keyUsed) choices.push({grp:'special',t:"怨念を受け止める",d:"聖杯の怨念をサーヴァントが代わりに受け止める · ボス健康 −60 · この戦闘の間、降臨した地と復讐者の効果が消える [サーヴァント健康 −40 · サーヴァント魔力 −20]",adv:'up',advTxt:"鍵専用",off:w.sm<20,auto:w.hp>55,f:()=>cxKeyAct()});
     if(!b.talked&&!e.cx&&!b.ctx.kgAlly) choices.push({grp:'special',t:"話しかける",d:S.st.bond>=60?"相手の心を動かせるかもしれない":S.st.bond<30?"口下手だ。通じるかはわからない":"戦いを止めて相手に問う",st:[{l:"人間関係",v:Math.round(S.st.bond)},{l:"信頼",v:Math.round(w.trust)}],stL:"判定",f:()=>battleTalk()});
     if(b.ctx.raid&&!b.betrayed&&w.hunt&&w.hunt.t!=='me') choices.push({grp:'special',t:HUNT[w.hunt.type].betray.t,d:HUNT[w.hunt.type].betray.d,f:()=>huntBetray()});
-    if(e.revealed&&(e.artKnown||WEAK[e.hero])&&S.st.lore>=40&&!b.weakUsed) choices.push({t:"弱点を突く",d:`${e.artKnown?"伝承と宝具を":"伝承を"} 知っている分だけ掘り下げる`,st:[{l:"知識",v:Math.round(S.st.lore)}],stL:"反映ステータス",auto:e.hp>50,f:()=>weakStrike()});
+    if(e.revealed&&(e.artKnown||WEAK[e.hero])&&S.st.lore>=40&&!b.weakUsed) choices.push({t:"弱点を突く",d:`${e.artKnown?"伝承と宝具を":"伝承を"}知っている分だけ掘り下げる`,st:[{l:"知識",v:Math.round(S.st.lore)}],stL:"反映ステータス",auto:e.hp>50,f:()=>weakStrike()});
     if(h.cls==='berserk'&&!b.madUsed) choices.push({grp:'special',t:"狂化を引き上げる",d:"三合のあいだ戦闘力が大きく上がり、傷を忘れる。その間は退けない。そのあと攻撃を選ぶ［サーヴァント魔力消費2倍 · 戦闘後サーヴァント体力−10 · 信頼−3］",adv:'up',advTxt:"バーサーカー専用",off:w.sm<10,auto:(fin||e.hp<=40)&&w.sm>=30&&!sealNow,f:()=>{ b.madUsed=true; b.mad=b.round+2;
       log(pickNR([`${h.name}の瞳に残っていた最後の光が消えた。咆哮が夜を引き裂いた。`,`${h.name}が鎖を引きちぎるように身をよじった。筋肉がはち切れんばかりに膨れ上がった。`,`理性という名の手綱が切れた。${h.name}はもう何も感じない。`],'madW'),'seal'); soon(()=>battleRound()); }});
     if(!fin) choices.push({grp:'flee',t:"退く",off:b.mad>=b.round||npLocked(b,'me'),d:h.sp==='escape'?"このサーヴァントは必ず生きて戻る":"逃げ切れるかはわからない",auto:(w.hp<30||w.sm<=0)&&!sealNow,f:()=>retreat(false)});
@@ -11628,7 +11628,7 @@ ${MORPH[k].d}。行動を使わず、切り替えたその合には「完全な�
     gap:{dd:"相手のサーヴァントの足を払う",fx:()=>[["この合の相手戦闘力 ↓",'up'],["自分が傷つくことがある",'dn']]},
     back:{dd:"サーヴァントの背後に立つ",fx:()=>[["この合、受けるダメージ −15%",'up'],["相手マスターの奇襲を防ぐ",'up']]},
     key:{dd:"指の間に挟んだ黒鍵を投げる",fx:()=>[["この合の相手戦闘力 ↓",'up'],["相手マスターを狙う",'up']]},
-    gem:{dd:"魔力を込めた宝石を投げる",fx:()=>[["この合の相手戦闘力 大きく↓",'up']]},
+    gem:{dd:"魔力を込めた宝石を投げる",fx:()=>[["この合の相手戦闘力大きく↓",'up']]},
     decoy:{dd:"使い魔を囮に出す",fx:()=>[["この合、相手の戦闘力−4",'up'],["使い魔を3日間呼べない",'dn']]},
     cheer:{dd:"サーヴァントの名を呼んで力を添える",fx:()=>[["この合の味方戦闘力 ↑",'up']]},
     lure:{dd:"相手のサーヴァントの目を自分に向けさせる",fx:()=>[["この合の相手戦闘力 ↓",'up'],["自分が傷つくことがある",'dn']]},
@@ -11641,7 +11641,7 @@ ${MORPH[k].d}。行動を使わず、切り替えたその合には「完全な�
     const one=k=>{ const A=MACT[k], c=A.mg?A.c:0, rq=!A.req||A.req(), once=!A.once||!b[A.once], tg=A.free?(A.costW?`[財産−${A.costW}]`:A.cost()?`[健康−${A.cost()}]`:"[代償なし]"):tag(c);
       const ok=!!tg&&rq&&once, cheap=A.free?true:A.mg?od>=c:!b.mund;
       const auto=ok&&cheap&&!sealNow&&(k==='heal'?w.hp<40:k==='ward'?w.hp<35:k==='buff'?(fin||e.hp<45):k==='hex'?(fin&&e.hp>w.hp):k==='bapt'?(fin||H_BY[e.hero].cls==='avenger'||!!e.cx||e.aid==='apostle'):false);
-      const ad=k==='ward'&&actLv('ward')>=2?`この合、受けるダメージ −${Math.round(Math.min(.6,(actLv('ward')>=3?.45:.35)*actQ('ward'))*100)}% · 宝具は防げない`:k==='heal'&&actLv('heal')>=2?`サーヴァント健康 +${Math.round(HEAL_V[Math.min(3,actLv('heal'))]*actQ('heal'))} · 戦闘で${HEAL_N(actLv('heal'))>=2?"二":"ハン"} 回`:A.d;
+      const ad=k==='ward'&&actLv('ward')>=2?`この合、受けるダメージ −${Math.round(Math.min(.6,(actLv('ward')>=3?.45:.35)*actQ('ward'))*100)}% · 宝具は防げない`:k==='heal'&&actLv('heal')>=2?`サーヴァント健康 +${Math.round(HEAL_V[Math.min(3,actLv('heal'))]*actQ('heal'))} · 戦闘で${HEAL_N(actLv('heal'))>=2?"二":"ハン"}回`:A.d;
       const chp=actChips(k), U=MACT_UI[k];
       cs.push({grp:'master',t:A.n,d:`${U?U.dd:ad} ${!once?"[使用済み]":tg||(A.mg?"[オド不足]":"[使用済み]")}`,chips:U?uiChips(U.fx()):undefined,need:!rq&&A.rq?[A.rq.replace(/ 필요$/,'')]:undefined,off:!ok,auto,st:chp||undefined,stL:chp?"技術":undefined,f:()=>mAct(k)}); };
     const mk=mg?['buff','hex','ward','heal'].filter(k=>actLv(k)>=1).concat(artLv('baptism')>=1?['bapt']:[]):[];
@@ -11741,7 +11741,7 @@ ${MORPH[k].d}。行動を使わず、切り替えたその合には「完全な�
       const tgt=wpick(contracted().filter(p=>!p.ally),p=>p.pw);
       if(tgt&&ch(.6)){
         w.heroAlive=false; S.flags.war='lost'; S.flags.betrayedByHero=1; mark('loss'); w.myOut={d:w.day,tod:w.tod,why:"令呪が尽きた後、他の陣営へ去った"}; wrec('mine',`${h.name}が契約を断ち切って去った`);
-        log(`${h.name}はあなたを見下ろした。${qv(h,'betray')} そして${tgt.mname}の陣営へと歩いていった。`,'loss');
+        log(`${h.name}はあなたを見下ろした。${qv(h,'betray')}そして${tgt.mname}の陣営へと歩いていった。`,'loss');
         tgt.hp=clamp(tgt.hp+30); tgt.pw=Math.min(95,tgt.pw+12); tgt.extra=h.id;
         log(`${pName(tgt)}陣営がサーヴァントを二騎従えることになったという知らせが広まった。`,'notice');
         afterLoss(); return;
@@ -12113,7 +12113,7 @@ ${MORPH[k].d}。行動を使わず、切り替えたその合には「完全な�
       h:full?`${fW.sh}が防ぎきった`:s.me?"防壁の向こうへ余波が広がった":"宝具が防壁を押し込んだ",
       s:full?(s.me?"宝具のダメージなし":"我々の宝具は防壁に阻まれた"):s.me?(ready?"ダメージの大半を防いだ":"ダメージを半分防いだ"):(ready?"相手はダメージの大半を防いだ":"相手はダメージを半分防いだ")};
     if(bv>=cvA){ log(`「${nm}」${J(nm,이)}宝具を正面から受け止めた。光が防壁にぶつかって散った。`,s.me?'war':'loss',{fx}); fxL(b).push({side,type:'counter',id:s.h.id,start:b.round+1,left:1,age:0}); if(CHK){ CHK.push({txt:s.me?"障壁が相手の宝具を完全に防いだ":"相手の障壁が我々の宝具を完全に防いだ",ok:s.me}); NX.chip=true; } b.npBlockFull=(b.npBlockFull||0)+1; }
-    else { npHit(b,side,dmg*(ready?NPK.wReady:NPK.wReact)); log(`宝具が「${nm}」${J(nm,을)}を押し切った。防壁の向こうへ余波が広がった。`,s.me?'loss':'war',{fx}); if(CHK){ CHK.push({txt:s.me?`防壁が宝具を${ready?"大部分":"半分"} 防ぎ切った`:`相手の防壁がこちらの宝具を${ready?"大部分":"半分"} 防ぎ切った`,ok:s.me}); NX.chip=true; } }
+    else { npHit(b,side,dmg*(ready?NPK.wReady:NPK.wReact)); log(`宝具が「${nm}」${J(nm,을)}を押し切った。防壁の向こうへ余波が広がった。`,s.me?'loss':'war',{fx}); if(CHK){ CHK.push({txt:s.me?`防壁が宝具を${ready?"大部分":"半分"}防ぎ切った`:`相手の防壁がこちらの宝具を${ready?"大部分":"半分"}防ぎ切った`,ok:s.me}); NX.chip=true; } }
     b.npBlockN=(b.npBlockN||0)+1; }
 
   // 합이 끝날 때: 남은 합 수를 줄이고 알린다
@@ -12445,11 +12445,11 @@ ${MORPH[k].d}。行動を使わず、切り替えたその合には「完全な�
         if(myNP){ const a=artOf(h), an=a.n.split(' - ').pop(); const guard=skillsOf(eh2).filter(x=>x.k==='mr'||x.k==='evade').sort((x,y)=>RANKV[y.r]-RANKV[x.r])[0], red=SV(eh2,'mr')*.04+SV(eh2,'evade')*.02;
           CHK.push(red>=.2&&guard? {txt:`相手の${BJ(guard.n,guard.r,"イ")}${BK(an)}の威力を削いだ`,ok:false} : {txt:`${BJ(an,'',"イ")}相手を薙ぎ払った`,ok:true}); if(red>=.2&&guard) learnSkill(e,guard.n); }
         if(enNP){ const fs=FORESEE[h.id]?((SK[h.id]||[]).find(([n,r])=>/^(직감|계시|천리안)/.test(n)&&(RANKV[r]||0)>=5)||["直感"])[0]:null;
-          CHK.push(b.eKnownHit? {txt:fs&&!e.artKnown?`サーヴァントの${BJ(fs,(skillsOf(h).find(x=>x.n===fs)||{}).r,"イ")} 宝具をあらかじめ見抜いた`:"事前に知っていた「宝具」で被害を減らした",ok:true} : {txt:"相手の「宝具」を正面から受け止めた",ok:false}); }
+          CHK.push(b.eKnownHit? {txt:fs&&!e.artKnown?`サーヴァントの${BJ(fs,(skillsOf(h).find(x=>x.n===fs)||{}).r,"イ")}宝具をあらかじめ見抜いた`:"事前に知っていた「宝具」で被害を減らした",ok:true} : {txt:"相手の「宝具」を正面から受け止めた",ok:false}); }
       } else if(b.rev==='m'){ CHK.push({txt:`押されていた合でサーヴァントの${BJ("幸運",MP[4],"イ")}反撃を引き出した`,ok:true});
       } else if(b.rev==='e'){ CHK.push({txt:`勝っていた合で相手の${BJ("幸運",e.revealed?EP[4]:'',"イ")}反撃を引き出した`,ok:false});
       } else if(b.dodged==='e'){ CHK.push({txt:`相手が${BK("敏捷",e.revealed?EP[1]:'')}で攻撃を流した`.replace(/」으로/,()=>'」'+(isLat(e.revealed?EP[1]:"敏捷")?'로':'으로')),ok:false}); }
-      else if(b.dodged==='m'){ CHK.push({txt:`サーヴァントの${BK("敏捷",MP[1])}${isLat(MP[1])?'로':'으로'} 攻撃を流した`,ok:true}); }
+      else if(b.dodged==='m'){ CHK.push({txt:`サーヴァントの${BK("敏捷",MP[1])}で攻撃を流した`,ok:true}); }
       else if(Math.abs(d)>=8&&atkK==='magic'){ const won=d>0, mr=skillsOf(eh2).filter(x=>x.k==='mr').sort((x,y)=>RANKV[y.r]-RANKV[x.r])[0];
         if(!won&&mr&&SV(eh2,'mr')>=4){ CHK.push({txt:`相手の${BK(mr.n,mr.r)}に魔術が阻まれた`,ok:false}); learnSkill(e,mr.n); }
         else if(won&&PV(MP[3])>PV(EP[3])) CHK.push({txt:`サーヴァントの${BK("魔力",MP[3])}${jk(MP[3],'을')}込めた魔術が相手を貫いた`,ok:true});
@@ -12704,7 +12704,7 @@ ${MORPH[k].d}。行動を使わず、切り替えたその合には「完全な�
     const others=alivePairs().filter(p=>p!==e&&!p.ally&&!p.artKnown);
     decide({title:"サーヴァントを失ったマスター",body:`${e.mname}が崩れた塀にもたれて座り込んでいた。手の甲の令呪は光を失っていた。逃げる気力もないように見える。`,war:true,choices:[
       {t:"他の陣営の情報を尋ねる",d:others.length?"彼がこの戦争で見たことを聞く":"尋ねる相手が残っていない",off:!others.length,auto:true,f:()=>{ const t=wpick(others,p=>1+(p.intel||0)/20);
-        if(chkp("人間関係",.45+S.st.bond/300)){ revealPair(t,`${e.mname}${J(e.mname,이)}口を開いた。`); revealArt(t,`彼は ${cn(t)}組と戦い、その宝具を直接見たと言った。`); add({will:-1}); return "「これで命の代わりにはなったよな？」彼は足を引きずりながら聖堂教会の方へ歩いていった。"; }
+        if(chkp("人間関係",.45+S.st.bond/300)){ revealPair(t,`${e.mname}${J(e.mname,이)}口を開いた。`); revealArt(t,`彼は${cn(t)}組と戦い、その宝具を直接見たと言った。`); add({will:-1}); return "「これで命の代わりにはなったよな？」彼は足を引きずりながら聖堂教会の方へ歩いていった。"; }
         addIntel(t,25); return `${e.mname}はあまり多くを知らなかった。${cn(t)}陣営の拠点の近くの話を少し聞いただけだ。`; }},
       {t:"聖堂教会へ連れていく",f:()=>{ add({bond:3}); lean('judge',1); return `${e.mname}は監督役に保護を求めた。頭を下げてあなたに礼を言った。`; }},
       {t:"そのまま行かせる",f:()=>{ add({will:1}); return "彼はしばらくあなたを見つめ、何も言わずに闇の中へ消えた。"; }}]});
@@ -14801,7 +14801,7 @@ ${hint}`,war:true,choices:[
         {t:"話しかける",f:()=>{add({bond:3});return "その人はしばらくあなたを見てから言った。「ありがとう。おかげで助かりました。いや、おかげで死にかけたのかな」"}},
         {t:"知らないふりをする",auto:true,f:()=>"コーヒーが冷めるまで窓の外ばかり見ていた。"}]})},
     // ---- 성배전쟁의 결과가 이어지는 에필로그 (w: 뽑힐 가중치) ----
-    {id:'wish_after',w:3,c:()=>GRAIL()&&!!S.flags.wishText&&!S.flags.brokeCup,f:()=>decide({title:"叶った願い",body:`あの冬、聖杯に願ったこと——「${S.flags.wishText}」。${WV().cupPure===false?"願いは叶った。ただ、あなたが望んだ形とは少し違っていた。":"願いは叶い、世界はそれを何事もなかったかのように受け入れた。"} それから数年が過ぎた。`,choices:[
+    {id:'wish_after',w:3,c:()=>GRAIL()&&!!S.flags.wishText&&!S.flags.brokeCup,f:()=>decide({title:"叶った願い",body:`あの冬、聖杯に願ったこと——「${S.flags.wishText}」。${WV().cupPure===false?"願いは叶った。ただ、あなたが望んだ形とは少し違っていた。":"願いは叶い、世界はそれを何事もなかったかのように受け入れた。"}それから数年が過ぎた。`,choices:[
       {t:"それを守って生きる",auto:true,f:()=>{add({will:3,bond:2});return "願いが残したものを日々世話した。聖杯がくれたのは始まりだけだった。"}},
       {t:"代価を数えてみる",f:()=>{add({lore:3,will:-1});return "聖杯が何を奪い、何を与えたのかをノートに書いた。計算は最後まで合わなかった。"}}]})},
     // ---- 黒い聖杯 에필로그 ----
@@ -16832,7 +16832,7 @@ function yearLine(y,s){ const n=SEASON_L[LANG]?SEASON_L[LANG][s]:SEASON_L.ko[s];
 const ORD=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const OT={
-  ko:{exo:g=>`退魔 · ${g}代`,house:s=>`${s} 家`,gen:(g,f)=>f?`${g}代 · 書斎と借金`:`${g}代 · 300年`,eldest:"長子",register:"洗礼名簿",cert:"出 生 届",f:["姓名","生年月日","出生地"],stamp:"受付",date:(y,m,d)=>`${y}年 ${m}月 ${d}日`},
+  ko:{exo:g=>`退魔 · ${g}代`,house:s=>`${s}家`,gen:(g,f)=>f?`${g}代 · 書斎と借金`:`${g}代 · 300年`,eldest:"長子",register:"洗礼名簿",cert:"出 生 届",f:["姓名","生年月日","出生地"],stamp:"受付",date:(y,m,d)=>`${y}年 ${m}月 ${d}日`},
   en:{exo:g=>`${ORD(g)} generation of exorcists`,house:s=>`House of ${s}`,gen:(g,f)=>f?`${ORD(g)} generation · a library and debts`:`${ORD(g)} generation · 300 years`,eldest:'Eldest',register:'Baptismal Register',cert:'CERTIFICATE OF BIRTH',f:['Name','Date of birth','Place of birth'],stamp:'FILED',date:(y,m,d)=>`${MON[m-1]} ${d}, ${y}`},
   ja:{exo:g=>`退魔 · ${g}代`,house:s=>`${s}家`,gen:(g,f)=>f?`${g}代 · 書庫と借金`:`${g}代 · 三百年`,eldest:'長子',register:'洗礼台帳',cert:'出 生 届',f:['氏名','生年月日','出生地'],stamp:'受理',date:(y,m,d)=>`${y}年${m}月${d}日`},
   zhs:{exo:g=>`退魔 · 第${g}代`,house:s=>`${s}家`,gen:(g,f)=>f?`第${g}代 · 书库与债务`:`第${g}代 · 三百年`,eldest:'长嗣',register:'洗礼名册',cert:'出 生 证 明',f:['姓名','出生日期','出生地点'],stamp:'受理',date:(y,m,d)=>`${y}年${m}月${d}日`},
@@ -18075,10 +18075,10 @@ function bar(lb,v,cls){ return `<div class="stat"><span class="lb">${lb}</span><
 function letter(n){return Sim.GR[n]||'–';}
 function sealSvg(n){
   const u=i=>i>=n?' used':'';
-  const sh=Sim.seal(); return `<svg viewBox="0 0 64 64" aria-label="${esc(sh.n)} 形の令呪 ${n}画残り">${[2,1,0].map(i=>`<path class="stroke${u(i)}" d="${sh.p[i]}"/>`).join('')}</svg>`;
+  const sh=Sim.seal(); return `<svg viewBox="0 0 64 64" aria-label="${esc(sh.n)}形の令呪 ${n}画残り">${[2,1,0].map(i=>`<path class="stroke${u(i)}" d="${sh.p[i]}"/>`).join('')}</svg>`;
 }
 // 서번트와의 인연: 성배전쟁 서번트 카드의 한 줄 · 에필로그의 서번트 카드
-function relReq(v){ if(!v||!v.open||!v.next||v.gone||v.away) return ''; const n=v.next; return `<p class="hint rl-req">次の <b>「${esc(n.n)}」</b> · <span class="${n.ok?'ok':'no'}">信頼 ${n.req} 以上${n.ok?'':" 必要"}</span>${n.ok?'':` <span>（現在 ${v.trust}）</span>`}</p>`; }
+function relReq(v){ if(!v||!v.open||!v.next||v.gone||v.away) return ''; const n=v.next; return `<p class="hint rl-req">次の <b>「${esc(n.n)}」</b> · <span class="${n.ok?'ok':'no'}">信頼 ${n.req}以上${n.ok?'':" 必要"}</span>${n.ok?'':` <span>（現在 ${v.trust}）</span>`}</p>`; }
 function relRow(v){ if(!v||!v.open) return ''; return `<div class="stat rlw"><span class="lb">縁</span><span class="rl-stp ${v.track==='love'?'lv':'fr'}">${[1,2,3].map(i=>`<i${i<=v.stage?' class="on"':''}></i>`).join('')}</span><span class="v rl-n">${v.stage?esc(v.rel):'—'}</span></div>${v.why&&REL_WHY[v.why]?`<p class="hint rl-why">${REL_WHY[v.why]}</p>`:''}`; }
 const REL_WHY={spouse:"友情 · 配偶者がいるため友情として育つ",minor:"友情 · 未成年のため友情として育つ",only:"友情 · このサーヴァントとは友情としてのみ育つ",stay:"友情 · このまま友として過ごすことにした"};
 function servCardHtml(v){ const love=v.track==='love', kind=love?"愛情":"友情";
@@ -19240,7 +19240,7 @@ function warReport(r){
   const win=wd.winner?P[wd.winner]:null; const be=bxEndOf(r);
   let verdictSub = k==='victor'?`${be?'':"願い · "}${esc(wd.wish||r.wish||'')}${wd.cup&&!be?` · ${wd.cup==='pure'?"聖杯は澄んでいた":"聖杯は汚染されていた"}`:''}`
     : k==='shared'?`同盟 ${esc(wd.ally||'')}${J2(wd.ally||'','과')}と共に · ${esc(wd.wish||r.wish||'')}`
-    : win?`${be?"キアラを倒した":"聖杯を手にした"} のは ${esc(pLab(win))}組${win.mname?` · ${esc(win.mname)}`:''}`:'';
+    : win?`${be?"キアラを倒した":"聖杯を手にした"}のは${esc(pLab(win))}組${win.mname?` · ${esc(win.mname)}`:''}`:'';
   if(wd.cx&&wd.cx.type==='beast3R'){ const t=(be==='me'&&k==='victor')||(be==='npc'&&win)?'':({me:"キアラを倒した",npc:"他の陣営がキアラを倒した",dream:"街は甘い夢に沈んだ"}[be]||''); verdictSub=(verdictSub?verdictSub+' · ':'')+`後半の危機 · ビーストⅢ/R${t?' · '+t:''}`; }
   else if(wd.cx){ const t={seal:"黒い聖杯を封印した",key:"怨念を受け止めて黒い聖杯を砕いた",break:"黒い聖杯を砕いた",claim:"黒い聖杯に願った",flood:"黒い聖杯が溢れた",npcBreak:"他の陣営が黒い聖杯を砕いた",npcClaim:"他の陣営が黒い聖杯に願った"}[wd.cx.end]||"黒い聖杯が満ちた冬"; verdictSub=(verdictSub?verdictSub+' · ':'')+`後半の危機 · ${t}`; }
   { const G=kgR_(r); if(G) verdictSub=[G.sub,r.kgw?`本性に潜む本心「${esc(r.kgw)}」`:''].filter(Boolean).join(' · '); }
@@ -19313,7 +19313,7 @@ function showEnding(r,fromHistory){
     <div class="eyebrow">${fromHistory?"過去の人生":"ある人の記録"}${bxEndOf(r)?`<span class="endtag">${bxEndOf(r)==='dream'?"甘い夢":"月へ行った杯"}</span>`:''}</div>
     <div class="rn">${esc(r.name)}</div><div class="rd">${r.born} – ${r.died} · ${r.age}歳</div>
     <dl><dt>生まれた場所</dt><dd>${r.city?esc(r.city)+' · ':''}${esc(r.origin)} · 回路 ${r.circuit||"なし"}</dd>
-    <dt${r.hero?' class="hf"':''}>${r.hero||r.war!=="令呪を宿さなかった"?r.warYear+"年の冬":"令呪"}</dt><dd${r.hero?' class="hf"':''}>${(()=>{ const hid=r.hero?hidOf(r.wd&&r.wd.my&&r.wd.my.id,r.hero.name):null; return hid?faceHtml(hid,64,{art:true}):''; })()}<span>${r.hero?`${r.hero.cls} ${r.hero.name}(${r.hero.title})${wa(r.hero.name).slice(r.hero.name.length)} と共に。`:''}${warTxt(r)}${kgWishT(r)?` · ${esc(kgWishT(r))}`:''}</span></dd>${r.hero&&r.wd&&r.wd.my&&r.wd.my.rel?`<dt>縁</dt><dd>${esc(wa(r.hero.name))} ${esc(r.wd.my.rel.n)}${r.wd.my.rel.wed?" · 夫婦":''}${r.wd.my.rel.stay?" · 生を共にした":r.wd.my.rel.old?" · 共に年を取り、先に見送った":''}</dd>`:''}
+    <dt${r.hero?' class="hf"':''}>${r.hero||r.war!=="令呪を宿さなかった"?r.warYear+"年の冬":"令呪"}</dt><dd${r.hero?' class="hf"':''}>${(()=>{ const hid=r.hero?hidOf(r.wd&&r.wd.my&&r.wd.my.id,r.hero.name):null; return hid?faceHtml(hid,64,{art:true}):''; })()}<span>${r.hero?`${r.hero.cls} ${r.hero.name}(${r.hero.title})${wa(r.hero.name).slice(r.hero.name.length)}と共に。`:''}${warTxt(r)}${kgWishT(r)?` · ${esc(kgWishT(r))}`:''}</span></dd>${r.hero&&r.wd&&r.wd.my&&r.wd.my.rel?`<dt>縁</dt><dd>${esc(wa(r.hero.name))} ${esc(r.wd.my.rel.n)}${r.wd.my.rel.wed?" · 夫婦":''}${r.wd.my.rel.stay?" · 生を共にした":r.wd.my.rel.old?" · 共に年を取り、先に見送った":''}</dd>`:''}
     <dt>去った理由</dt><dd>${esc(r.cause||'')}</dd></dl>
     ${r.last?`<blockquote>${r.lastTo?`<span class="lastto">${esc(r.lastTo)}へ</span>`:''}“${esc(r.last)}”</blockquote>`:''}
     ${notes?`<div class="notes">${notes}</div>`:''}
@@ -20720,7 +20720,7 @@ function crisisEndShow(fx,key){
   
   // 원한을 받아냄: 검은 것이 서번트의 빛으로 빨려 들고, 잔은 무너지고, 진흙은 마른다
   SCN.key={HOLD:5.4,init(){ this.HOLD=opt.remain?8.4:5.4; const R=rng(21); this.P=[...Array(180)].map(()=>({u:R()*2-1,src:R()<.55?'cup':'mud',sx:R(),o:R(),v:.6+R()*.7,bend:(R()-.5)*1.4,r:(1.4+R()*2.6)})); this.dust=null; this.mot=null;
-    setText("怨みを受け止めた",`${opt.hero}${jo(opt.hero,"イ",'가')} 怨念を抱えたまま聖杯を砕いた。`,opt.remain?"そして重く立ち上がり、この世界に残った。":opt.stay?"そして生き延び、夜明けに別れを告げた。":"そして光ごと散っていった。"); OUT=99; },
+    setText("怨みを受け止めた",`${opt.hero}${jo(opt.hero,"イ",'가')}怨念を抱えたまま聖杯を砕いた。`,opt.remain?"そして重く立ち上がり、この世界に残った。":opt.stay?"そして生き延び、夜明けに別れを告げた。":"そして光ごと散っていった。"); OUT=99; },
    frame(t,dt){ const s=S_(), cx=W/2, inA=io(seg(t,0,.45)), base=H*.5, lx=cx, ly=H*.61;
     dim(inA); const suck=seg(t,.5,3.0), dry=io(seg(t,1.8,3.6)), top=H*(1-.42+.12*dry), CR=2.3, crumble=seg(t,CR,CR+1.0), ABS=3.2;
     const stay=opt.stay, gone=stay?0:io(seg(t,ABS+.5,ABS+1.5)), dark=seg(t,.8,ABS);
@@ -20888,7 +20888,7 @@ function crisisEndShow(fx,key){
     if(this.P) for(const p of this.P){ p.y+=p.v*dt; p.r+=dt; if(p.y>H) p.y=-10; c.save(); c.translate(p.x+Math.sin(t+p.r)*10*D,p.y); c.rotate(p.r); c.fillStyle=`rgba(${BXF.pink},${.45*sp*inA})`; c.beginPath(); c.ellipse(0,0,p.sz,p.sz*.5,0,0,Math.PI*2); c.fill(); c.restore(); }
     text(t,3.4,4.6); const tk=seg(t,4.8,5.1)*(1-io(seg(t,OUT,OUT+.9))); TX.tick.style.opacity=tk; TX.tickS.style.clipPath=`inset(0 ${(100-100*seg(t,5.0,6.1)).toFixed(1)}% 0 0)`; }};
 
-  SCN.flood={HOLD:6.4,init(){ o.classList.add('flood'); setText("氾濫","夜明け前に聖杯が溢れた。",''); TX.tickS.textContent=tr(`${opt.city} 都心全域の浸水 · 連鎖するガス爆発 · 死者・行方不明者数万人と推定 · 国家災害事態の宣言`); OUT=99; this.E=null; },
+  SCN.flood={HOLD:6.4,init(){ o.classList.add('flood'); setText("氾濫","夜明け前に聖杯が溢れた。",''); TX.tickS.textContent=tr(`${opt.city}都心全域の浸水 · 連鎖するガス爆発 · 死者・行方不明者数万人と推定 · 国家災害事態の宣言`); OUT=99; this.E=null; },
    frame(t,dt){ const s=S_(), cx=W/2, inA=io(seg(t,0,.45)), base=H*.58, rise=io(seg(t,.9,4.0)), top=H*(1-.42)-rise*H*.78, COVER=3.7;
     dim(inA); rumble(t>.8&&t<COVER?1+6*rise:0); kick(t,COVER,16,.8);
     c.save(); c.globalAlpha=inA; c.beginPath(); c.rect(0,0,W,Math.max(0,top)+10*D); c.clip(); cupBody(cx,base,s,0); cupRim(cx,base,s,1+rise*.6,[255,70,80]); drips(cx,base,s,1,1); c.restore();
@@ -21007,7 +21007,7 @@ function normalEndShow(fx,key){ kgEndBgm(key);
     text(t,POUR+1.4); }};
   
   // 2. 서번트의 소원: 같은 빛이 서번트에게로 모인다
-  SCN.heroWish={HOLD:7.0,low:1,init(){ setWish(opt.heroWish); setText(`${opt.hero}の願い`,`何が叶えられたのか、${opt.hero}${jo(opt.hero,'은','는')} 語らなかった。`); OUT=99; this.P=mkP(110,5); },
+  SCN.heroWish={HOLD:7.0,low:1,init(){ setWish(opt.heroWish); setText(`${opt.hero}の願い`,`何が叶えられたのか、${opt.hero}${jo(opt.hero,'은','는')}語らなかった。`); OUT=99; this.P=mkP(110,5); },
    frame(t,dt){ const s=S_(), cx=W/2, base=H*.56, inA=io(seg(t,0,.45)), POUR=3.6, ox=cx, oy=H*.7;
     const b=grailRise(t,s,cx,base,inA); wish(t,1.9,POUR+.2);
     streams(t,this.P,cx,b-160*s,ox,oy,seg(t,POUR,POUR+.5)*(1-seg(t,POUR+2.2,POUR+2.8))*inA,'255,220,160',160);
@@ -21018,7 +21018,7 @@ function normalEndShow(fx,key){ kgEndBgm(key);
   // 이미 이루어진 소원: 「남는다」 장면을 그대로 쓰고 문구만 바꾼다
   SCN.loveWish={HOLD:7.6,init(){ setWish(''); setText(`${opt.hero}の願い`,"願いはすでに叶っていた。","残った光は、そばに残るために使われた。"); OUT=99; const R=rng(19); this.M=[...Array(70)].map(()=>({a:R()*Math.PI*2,d:.3+R()*.9,v:.4+R()*.8,r:.8+R()*1.8,vy:0,y:null,x:null})); },
    frame(t,dt){ return SCN.stay.frame.call(this,t,dt); }};
-  SCN.stay={HOLD:7.6,init(){ setWish(''); setText("残る",`${opt.hero}${jo(opt.hero,"イ",'가')} この世界に残った。`,"翌朝、初めてお腹が空いたと言った。"); OUT=99; const R=rng(19); this.M=[...Array(70)].map(()=>({a:R()*Math.PI*2,d:.3+R()*.9,v:.4+R()*.8,r:.8+R()*1.8,vy:0,y:null,x:null})); },
+  SCN.stay={HOLD:7.6,init(){ setWish(''); setText("残る",`${opt.hero}${jo(opt.hero,"イ",'가')}この世界に残った。`,"翌朝、初めてお腹が空いたと言った。"); OUT=99; const R=rng(19); this.M=[...Array(70)].map(()=>({a:R()*Math.PI*2,d:.3+R()*.9,v:.4+R()*.8,r:.8+R()*1.8,vy:0,y:null,x:null})); },
    frame(t,dt){ const s=S_(), cx=W*.42, base=H*.6, inA=io(seg(t,0,.45)), top=H*(1-.4), ox=W*.72, oy=top-30*s, DROP=2.3, HIT=3.3, BODY=3.6, DAWN=4.6;
     // 성배(왼쪽)는 소원을 다 쓰고 나면 서서히 흐려진다
     night(inA,t); pool(t,top,inA*oc(seg(t,.1,.9))*(1-.6*seg(t,DAWN,DAWN+1.5)));
@@ -21061,7 +21061,7 @@ function normalEndShow(fx,key){ kgEndBgm(key);
     city(inA,seg(t,POUR+.2,POUR+2)); text(t,POUR+1.2,POUR+2.0); }};
   
   // 5. 보구로 부순다: 서번트가 힘을 모아 빛줄기로 꿰뚫고, 성배는 빛 조각이 되어 흩어진다
-  SCN.break={HOLD:7.4,low:1,init(){ setWish(''); const st_=opt.stayB; setText("砕いた","何も願わなかった。",st_?"別れは夜明けに交わした。":`${opt.hero}${jo(opt.hero,'은','는')} その場で光となって散った。`); OUT=99; this.F=null; this.E=null; this.M=null; this.P=mkP(80,23); },
+  SCN.break={HOLD:7.4,low:1,init(){ setWish(''); const st_=opt.stayB; setText("砕いた","何も願わなかった。",st_?"別れは夜明けに交わした。":`${opt.hero}${jo(opt.hero,'은','는')}その場で光となって散った。`); OUT=99; this.F=null; this.E=null; this.M=null; this.P=mkP(80,23); },
    frame(t,dt){ const s=S_(), cx=W/2, base=H*.52, inA=io(seg(t,0,.45)), ox=cx, oy=H*.72, CH=1.6, FIRE=3.0, SH=3.35, stay=opt.stayB, GO=SH+1.2;
     night(inA,t); const top=H*(1-.4); pool(t,top,inA*oc(seg(t,.1,.9))*(1-seg(t,SH,SH+1.2)));
     const rim=base-160*s;
@@ -21082,7 +21082,7 @@ function normalEndShow(fx,key){ kgEndBgm(key);
     text(t,SH+.9,SH+1.8); }};
   
   // 6. 서번트를 잃고 살아남음: 령주의 남은 획이 하나씩 꺼지고, 빈 손등 위로 눈이 내린다
-  SCN.lost={HOLD:6.4,init(){ setWish(''); setText("生き残った",`${opt.hero}${jo(opt.hero,'을','를')} 失った。あなたは生き残った。`,'',''); TX.rule.style.setProperty('--rc','rgba(200,205,220,.9)'); OUT=99; const R=rng(51); this.SN=[...Array(140)].map(()=>({x:R(),y:R(),v:.04+R()*.08,r:.6+R()*1.8,s:R()*6})); },
+  SCN.lost={HOLD:6.4,init(){ setWish(''); setText("生き残った",`${opt.hero}${jo(opt.hero,'을','를')}失った。あなたは生き残った。`,'',''); TX.rule.style.setProperty('--rc','rgba(200,205,220,.9)'); OUT=99; const R=rng(51); this.SN=[...Array(140)].map(()=>({x:R(),y:R(),v:.04+R()*.08,r:.6+R()*1.8,s:R()*6})); },
    frame(t,dt){ const s=S_(), cx=W/2, cy=H*.44, inA=io(seg(t,0,.45)), R=Math.min(W,H)*.2, OFF=[1.4,2.1,2.8].slice(0,opt.seals);
     night(inA,t,'8,10,18');
     const lit=[0,1,2].map(i=>i<opt.seals?(1-seg(t,OFF[i],OFF[i]+.45))*(.85+.15*Math.sin(t*6+i)):0);
@@ -21133,10 +21133,10 @@ function normalEndShow(fx,key){ kgEndBgm(key);
   // 11-21: 검귀 루트 결말 — 있는 장면을 빌려 문구만 바꾼다
   const scnAs=(base,hold,txt)=>({HOLD:hold,get low(){ return SCN[base].low; },init(){ SCN[base].init.call(this); txt.call(this); },frame(t,dt){ return SCN[base].frame.call(this,t,dt); }});
   SCN.kgM=scnAs('wish',7.0,function(){ setText("剣を収めなかった者","杯があなたの願いを受け取った。","立ちはだかったサーヴァントは、夜明けが来る前に散った。"); });
-  SCN.kgB=scnAs('heroWish',7.0,function(){ setWish(opt.wish); setText("縛られた杯","願いは叶った。",`${opt.hero}${jo(opt.hero,'은','는')} そばに残った。その後、口を開くことはなかった。`); });
+  SCN.kgB=scnAs('heroWish',7.0,function(){ setWish(opt.wish); setText("縛られた杯","願いは叶った。",`${opt.hero}${jo(opt.hero,'은','는')}そばに残った。その後、口を開くことはなかった。`); });
   SCN.kgP=scnAs('break',7.4,function(){ setText("杯を置いた手","本性に潜む本心を杯に託さなかった。","杯は二人の手で砕けた。"); });
-  SCN.kgP2=scnAs('stay',7.6,function(){ setText("杯を置いた手","本性に潜む本心を杯に託さなかった。",`${opt.hero}${jo(opt.hero,"イ",'가')} この世界に残った。`); });
-  SCN.kgX=scnAs('lost',6.4,function(){ setText("手を離れた杯","同盟者が杯を砕いた。",`${opt.hero}${jo(opt.hero,'을','를')} 失った。あなたは生き残った。`); });
+  SCN.kgP2=scnAs('stay',7.6,function(){ setText("杯を置いた手","本性に潜む本心を杯に託さなかった。",`${opt.hero}${jo(opt.hero,"イ",'가')}この世界に残った。`); });
+  SCN.kgX=scnAs('lost',6.4,function(){ setText("手を離れた杯","同盟者が杯を砕いた。",`${opt.hero}${jo(opt.hero,'을','를')}失った。あなたは生き残った。`); });
   // 11-21: 검귀 루트 결말 전용 장면 (시안 8~10) — 등 뒤의 칼 · 막아선 칼 · 둘이 이긴 세계
   const kgFill=(cx,base,s,frac,col,a)=>{ const top=base-160*s, bot=base-72*s, y=bot-(bot-top)*frac; c.save(); cupPath(cx,base,s); c.clip(); const g=c.createLinearGradient(0,y,0,bot); g.addColorStop(0,`rgba(${col},${.95*a})`); g.addColorStop(1,`rgba(${col},${.6*a})`); c.fillStyle=g; c.fillRect(cx-70*s,y,140*s,bot-y+2); c.strokeStyle=`rgba(255,200,205,${.7*a})`; c.lineWidth=1.2*D; c.beginPath(); c.ellipse(cx,y,Math.max(4,(64-56*Math.max(0,(y-top)/(bot-top)))*s),3*s,0,0,Math.PI*2); c.stroke(); c.restore(); };
   const kgCup=(cx,base,s,ig,col,dim)=>{ c.save(); c.globalAlpha*=1-.6*dim; cupLight(cx,base,s,ig,col); c.restore(); };
